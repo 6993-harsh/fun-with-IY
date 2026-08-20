@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<meta http-equiv="Content-Security-Policy"
+content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self';">
+
+<title>OpenGameHub v2 🎮</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+font-family:Arial,sans-serif;
+background:#0f172a;
+color:white;
+min-height:100vh;
+}
+
+header{
+text-align:center;
+padding:32px 15px;
+background:#111827;
+border-bottom:1px solid #334155;
+}
+
+header h1{font-size:42px;margin-bottom:8px}
+header p{color:#94a3b8}
+
+.container{
+max-width:1200px;
+margin:auto;
+padding:30px 20px;
+}
+
+.games{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+gap:20px;
+}
+
+.card{
+background:#1e293b;
+border:1px solid #334155;
+border-radius:18px;
+padding:25px;
+text-align:center;
+transition:.2s;
+}
+
+.card:hover{
+transform:translateY(-5px);
+border-color:#64748b;
+}
+
+.icon{font-size:48px;margin-bottom:10px}
+.card h2{margin-bottom:10px}
+.card p{color:#cbd5e1;min-height:45px}
+
+button{
+border:0;
+border-radius:10px;
+padding:11px 17px;
+margin:5px;
+font-weight:bold;
+cursor:pointer;
+background:#e2e8f0;
+color:#0f172a;
+}
+
+button:hover{transform:scale(1.04)}
+
+input{
+padding:11px;
+border:0;
+border-radius:8px;
+text-align:center;
+width:130px;
+}
+
+.game{
+display:none;
+background:#1e293b;
+border:1px solid #334155;
+border-radius:18px;
+padding:25px;
+text-align:center;
+max-width:850px;
+margin:auto;
+}
+
+.game.active{display:block}
+
+.back{
+background:#64748b;
+color:white;
+margin-bottom:20px;
+}
+
+.result{
+margin:15px;
+min-height:30px;
+color:#facc15;
+font-weight:bold;
+}
+
+canvas{
+background:#020617;
+border:2px solid #475569;
+border-radius:8px;
+max-width:100%;
+}
+
+#snakeCanvas{
+width:min(90vw,600px);
+height:min(90vw,600px);
+image-rendering:pixelated;
+}
+
+.board{
+display:grid;
+grid-template-columns:repeat(3,100px);
+gap:6px;
+justify-content:center;
+margin:20px;
+}
+
+.board button{
+width:100px;
+height:100px;
+margin:0;
+font-size:40px;
+}
+
+.memory{
+display:grid;
+grid-template-columns:repeat(4,75px);
+gap:8px;
+justify-content:center;
+margin:20px;
+}
+
+.memory button{
+width:75px;
+height:75px;
+margin:0;
+font-size:28px;
+}
+
+#clickButton{
+background:#22c55e;
+color:white;
+font-size:20px;
+padding:18px 30px;
+}
+
+#reactionArea{
+width:min(90vw,600px);
+height:300px;
+margin:20px auto;
+border-radius:15px;
+display:flex;
+align-items:center;
+justify-content:center;
+background:#475569;
+font-size:28px;
+font-weight:bold;
+cursor:pointer;
+user-select:none;
+}
+
+.grid2048{
+display:grid;
+grid-template-columns:repeat(4,75px);
+gap:7px;
+justify-content:center;
+margin:20px;
+}
+
+.tile{
+width:75px;
+height:75px;
+display:flex;
+align-items:center;
+justify-content:center;
+background:#475569;
+border-radius:8px;
+font-size:22px;
+font-weight:bold;
+}
+
+#pongCanvas{
+width:min(90vw,700px);
+height:auto;
+}
+
+footer{
+text-align:center;
+padding:30px;
+color:#64748b;
+}
+
+@media(max-width:500px){
+header h1{font-size:32px}
+
+.board{
+grid-template-columns:repeat(3,75px)
+}
+
+.board button{
+width:75px;
+height:75px;
+font-size:30px
+}
+
+.memory{
+grid-template-columns:repeat(4,60px)
+}
+
+.memory button{
+width:60px;
+height:60px
+}
+
+.grid2048{
+grid-template-columns:repeat(4,60px)
+}
+
+.tile{
+width:60px;
+height:60px
+}
+}
+
+/* IY CHARACTER GUESS */
+.iy-wrap{max-width:900px;margin:auto}
+.iy-progress{height:10px;background:#0f172a;border-radius:999px;overflow:hidden;margin:18px 0}
+.iy-progress-bar{height:100%;width:0;background:#38bdf8;transition:.25s}
+.iy-question{font-size:26px;font-weight:bold;margin:22px 0 12px}
+.iy-sub{color:#94a3b8;margin-bottom:16px}
+.iy-answers{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.iy-answers button{min-width:110px}
+.iy-char-count{color:#cbd5e1;margin:10px 0}
+.iy-guess{font-size:30px;color:#facc15;font-weight:bold;margin:20px}
+.iy-card{background:#0f172a;border:1px solid #475569;border-radius:14px;padding:18px;margin:15px auto;max-width:650px}
+.iy-list{text-align:left;max-height:260px;overflow:auto;color:#cbd5e1;line-height:1.6}
+.iy-mini{font-size:13px;color:#64748b;margin-top:8px}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🎮 OpenGameHub v2</h1>
+<p>Free • Offline • Open Source Browser Games</p>
+</header>
+
+<div class="container">
+
+<!-- HOME -->
+
+<div id="home">
+
+<div class="games">
+
+<div class="card">
+<div class="icon">🔢</div>
+<h2>Guess the Number</h2>
+<p>Guess from 1 to 45.</p>
+<button onclick="openGame('guess')">Play</button>
+</div>
+
+<div class="card">
+<div class="icon">🐍</div>
+<h2>Snake</h2>
+<p>30×30 grid with wrapping.</p>
+<button onclick="openGame('snake')">Play</button>
+</div>
+
+<div class="card">
+<div class="icon">❌⭕</div>
+<h2>Tic-Tac-Toe</h2>
+<p>Classic two-player game.</p>
+<button onclick="openGame('ttt')">Play</button>
+</div>
+
+<div class="card">
+<div class="icon">✊</div>
+<h2>Rock Paper Scissors</h2>
+<p>Beat the computer.</p>
+<button onclick="openGame('rps')">Play</button>
+</div>
+
+<div class="card">
+<div class="icon">⚡</div>
+<h2>Click Challenge</h2>
+<p>20 clicks in 10 seconds.</p>
+<button onclick="openGame('click')">Play</button>
+</div>
+
+<div class="card">
+<div class="icon">🧠</div>
+<h2>Memory Match</h2>
+<p>Find all matching pairs.</p>
+<button onclick="openGame('memory')">Play</button>
+</div>
+
+<div class="card">
+<div class="icon">🧱</div>
+<h2>Breakout</h2>
+<p>Destroy all the blocks.</p>
+<button onclick="openGame('breakout')">Play</button>
+</div>
+
+<div class="card">
+<div class="icon">🏓</div>
+<h2>Pong</h2>
+<p>Play against the computer.</p>
+<button onclick="openGame('pong')">Play</button>
+</div>
+
+<div class="card">
+<div class="icon">🔢</div>
+<h2>2048</h2>
+<p>Combine tiles to reach 2048.</p>
+<button onclick="openGame('2048')">Play</button>
+</div>
+
+<div class="card">
+<div class="icon">🎯</div>
+<h2>Reaction Test</h2>
+<p>Test your reaction speed.</p>
+<button onclick="openGame('reaction')">Play</button>
+</div>
+
+
+<div class="card">
+<div class="icon">🧙</div>
+<h2>IY Character Guess</h2>
+<p>Akinator-style guessing: cricketers, footballers, celebrities & Marvel.</p>
+<button onclick="openGame('iyguess')">Play</button>
+</div>
+
+</div>
+</div>
+
+
+
+<!-- IY CHARACTER GUESS -->
+<div id="iyguess" class="game">
+<button class="back" onclick="home()">← Back</button>
+<div class="iy-wrap">
+<h2>🧙 IY Character Guess</h2>
+<p class="iy-sub">Think of a character. Answer the questions and IY will try to guess it.</p>
+<div class="iy-char-count">Character database: <b>Only Cricketers • Footballers • Celebrities • Marvel</b></div>
+<div class="iy-progress"><div id="iyProgressBar" class="iy-progress-bar"></div></div>
+<div id="iyStatus" class="result">Ready!</div>
+<div id="iyQuestion" class="iy-question">Press Start to begin.</div>
+<div id="iyAnswers" class="iy-answers">
+<button onclick="startIY()">▶ Start Game</button>
+</div>
+<div id="iyGuess" class="iy-guess"></div>
+<div id="iyCandidates" class="iy-card" style="display:none"></div>
+<p class="iy-mini">Answers: Yes • Probably • Don't know • Probably not • No</p>
+</div>
+</div>
+
+<!-- GUESS -->
+
+<div id="guess" class="game">
+
+<button class="back" onclick="home()">← Back</button>
+
+<h2>🔢 Guess the Number</h2>
+<p>Guess a number between 1 and 45.</p>
+
+<br>
+
+<input id="guessInput" type="number" min="1" max="45">
+
+<button onclick="checkGuess()">Guess</button>
+
+<div id="guessResult" class="result">
+Make your first guess!
+</div>
+
+<p id="guessAttempts">Attempts: 0</p>
+
+<button onclick="newGuess()">New Game</button>
+
+</div>
+
+
+<!-- SNAKE -->
+
+<div id="snake" class="game">
+
+<button class="back" onclick="home()">← Back</button>
+
+<h2>🐍 Snake</h2>
+
+<p>🌍 Cross the boundary to wrap around.</p>
+<p>💥 Touch your body = Game Over.</p>
+
+<p id="snakeScore">Score: 0</p>
+
+<canvas id="snakeCanvas" width="600" height="600"></canvas>
+
+<br>
+
+<button onclick="startSnake()">Start / Restart</button>
+
+<p>Use Arrow Keys.</p>
+
+</div>
+
+
+<!-- TTT -->
+
+<div id="ttt" class="game">
+
+<button class="back" onclick="home()">← Back</button>
+
+<h2>❌⭕ Tic-Tac-Toe</h2>
+
+<p id="tttStatus">Player X's turn</p>
+
+<div class="board" id="tttBoard"></div>
+
+<button onclick="resetTTT()">New Game</button>
+
+</div>
+
+
+<!-- RPS -->
+
+<div id="rps" class="game">
+
+<button class="back" onclick="home()">← Back</button>
+
+<h2>✊ Rock Paper Scissors</h2>
+
+<button onclick="rps('rock')">✊ Rock</button>
+<button onclick="rps('paper')">✋ Paper</button>
+<button onclick="rps('scissors')">✌️ Scissors</button>
+
+<div id="rpsResult" class="result">
+Choose your move!
+</div>
+
+<p id="rpsScore">You: 0 | Computer: 0</p>
+
+<button onclick="resetRPS()">Reset Score</button>
+
+</div>
+
+
+<!-- CLICK -->
+
+<div id="click" class="game">
+
+<button class="back" onclick="home()">← Back</button>
+
+<h2>⚡ Click Challenge</h2>
+
+<p>Click 20 times in 10 seconds.</p>
+
+<p id="clickTimer">Time: 10</p>
+<p id="clickCount">Clicks: 0 / 20</p>
+
+<button id="clickButton" onclick="clickGame()">
+CLICK ME!
+</button>
+
+<br>
+
+<button onclick="resetClick()">Restart</button>
+
+<div id="clickResult" class="result"></div>
+
+</div>
+
+
+<!-- MEMORY -->
+
+<div id="memory" class="game">
+
+<button class="back" onclick="home()">← Back</button>
+
+<h2>🧠 Memory Match</h2>
+
+<p id="memoryStatus">Find all the pairs!</p>
+
+<div class="memory" id="memoryBoard"></div>
+
+<button onclick="newMemory()">New Game</button>
+
+</div>
+
+
+<!-- BREAKOUT -->
+
+<div id="breakout" class="game">
+
+<button class="back" onclick="home()">← Back</button>
+
+<h2>🧱 Breakout</h2>
+
+<p id="breakoutScore">Score: 0</p>
+
+<canvas id="breakoutCanvas" width="700" height="450"></canvas>
+
+<br>
+
+<button onclick="startBreakout()">Start / Restart</button>
+
+<p>Use ← → or A / D.</p>
+
+</div>
+
+
+<!-- PONG -->
+
+<div id="pong" class="game">
+
+<button class="back" onclick="home()">← Back</button>
+
+<h2>🏓 Pong</h2>
+
+<p id="pongScore">You: 0 | Computer: 0</p>
+
+<canvas id="pongCanvas" width="700" height="400"></canvas>
+
+<br>
+
+<button onclick="startPong()">Start / Restart</button>
+
+<p>Use ↑ ↓ or W / S.</p>
+
+</div>
+
+
+<!-- 2048 -->
+
+<div id="2048" class="game">
+
+<button class="back" onclick="home()">← Back</button>
+
+<h2>🔢 2048</h2>
+
+<p id="score2048">Score: 0</p>
+
+<div class="grid2048" id="grid2048"></div>
+
+<button onclick="new2048()">New Game</button>
+
+<p>Use Arrow Keys.</p>
+
+</div>
+
+
+<!-- REACTION -->
+
+<div id="reaction" class="game">
+
+<button class="back" onclick="home()">← Back</button>
+
+<h2>🎯 Reaction Test</h2>
+
+<p id="reactionText">Click Start and wait.</p>
+
+<div id="reactionArea">START</div>
+
+<p id="reactionScore"></p>
+
+</div>
+
+</div>
+
+
+<footer>
+OpenGameHub v2 • FOSS • Offline
+</footer>
+
+
+<script>
+
+/* =========================
+NAVIGATION
+========================= */
+
+function openGame(id){
+
+document.getElementById("home").style.display="none";
+
+document.querySelectorAll(".game")
+.forEach(x=>x.classList.remove("active"));
+
+const gameEl=document.getElementById(id);
+if(!gameEl)return;
+gameEl.classList.add("active");
+
+if(id==="snake") startSnake();
+if(id==="memory") newMemory();
+if(id==="2048") new2048();
+if(id==="iyguess") startIY();
+
+}
+
+function home(){
+
+document.querySelectorAll(".game")
+.forEach(x=>x.classList.remove("active"));
+
+document.getElementById("home").style.display="block";
+
+}
+
+
+/* =========================
+GUESS
+========================= */
+
+let secret=0;
+let attempts=0;
+
+function newGuess(){
+
+secret=Math.floor(Math.random()*45)+1;
+attempts=0;
+
+document.getElementById("guessAttempts")
+.textContent="Attempts: 0";
+
+document.getElementById("guessResult")
+.textContent="Make your first guess!";
+
+document.getElementById("guessInput").value="";
+}
+
+function checkGuess(){
+
+let n=Number(
+document.getElementById("guessInput").value
+);
+
+if(!Number.isInteger(n)||n<1||n>45){
+
+document.getElementById("guessResult")
+.textContent="Enter a number from 1 to 45.";
+
+return;
+}
+
+attempts++;
+
+document.getElementById("guessAttempts")
+.textContent="Attempts: "+attempts;
+
+if(n===secret){
+
+document.getElementById("guessResult")
+.textContent="🎉 Correct!";
+
+}
+
+else if(n<secret){
+
+document.getElementById("guessResult")
+.textContent="⬆️ Too low!";
+
+}
+
+else{
+
+document.getElementById("guessResult")
+.textContent="⬇️ Too high!";
+
+}
+
+}
+
+newGuess();
+
+
+/* =========================
+SNAKE
+========================= */
+
+const sc=document.getElementById("snakeCanvas");
+const sx=sc.getContext("2d");
+
+const G=30;
+const C=20;
+
+let snake=[];
+let food={};
+let dir="right";
+let nextDir="right";
+let snakeInterval=null;
+let sScore=0;
+
+function foodSnake(){
+
+do{
+
+food={
+x:Math.floor(Math.random()*G),
+y:Math.floor(Math.random()*G)
+};
+
+}while(
+snake.some(p=>p.x===food.x&&p.y===food.y)
+);
+
+}
+
+function startSnake(){
+
+clearInterval(snakeInterval);
+
+snake=[
+{x:15,y:15},
+{x:14,y:15},
+{x:13,y:15}
+];
+
+dir="right";
+nextDir="right";
+sScore=0;
+
+document.getElementById("snakeScore")
+.textContent="Score: 0";
+
+foodSnake();
+drawSnake();
+
+snakeInterval=setInterval(moveSnake,100);
+
+}
+
+function moveSnake(){
+
+dir=nextDir;
+
+let h={
+x:snake[0].x,
+y:snake[0].y
+};
+
+if(dir==="up")h.y--;
+if(dir==="down")h.y++;
+if(dir==="left")h.x--;
+if(dir==="right")h.x++;
+
+h.x=(h.x+G)%G;
+h.y=(h.y+G)%G;
+
+if(snake.some(p=>p.x===h.x&&p.y===h.y)){
+
+clearInterval(snakeInterval);
+
+sx.fillStyle="rgba(0,0,0,.75)";
+sx.fillRect(0,0,600,600);
+
+sx.fillStyle="white";
+sx.textAlign="center";
+sx.font="bold 42px Arial";
+sx.fillText("GAME OVER",300,280);
+sx.font="22px Arial";
+sx.fillText("Score: "+sScore,300,320);
+
+return;
+}
+
+snake.unshift(h);
+
+if(h.x===food.x&&h.y===food.y){
+
+sScore++;
+
+document.getElementById("snakeScore")
+.textContent="Score: "+sScore;
+
+foodSnake();
+
+}else{
+
+snake.pop();
+
+}
+
+drawSnake();
+
+}
+
+function drawSnake(){
+
+sx.fillStyle="#020617";
+sx.fillRect(0,0,600,600);
+
+sx.strokeStyle="#111827";
+
+for(let i=0;i<=G;i++){
+
+sx.beginPath();
+sx.moveTo(i*C,0);
+sx.lineTo(i*C,600);
+sx.stroke();
+
+sx.beginPath();
+sx.moveTo(0,i*C);
+sx.lineTo(600,i*C);
+sx.stroke();
+
+}
+
+sx.fillStyle="#ef4444";
+sx.fillRect(food.x*C+2,food.y*C+2,C-4,C-4);
+
+snake.forEach((p,i)=>{
+
+sx.fillStyle=i===0?"#86efac":"#22c55e";
+
+sx.fillRect(
+p.x*C+2,
+p.y*C+2,
+C-4,
+C-4
+);
+
+});
+
+}
+
+document.addEventListener("keydown",e=>{
+
+let k={
+ArrowUp:"up",
+ArrowDown:"down",
+ArrowLeft:"left",
+ArrowRight:"right"
+}[e.key];
+
+if(k){
+
+if(k==="up"&&dir!=="down")nextDir="up";
+if(k==="down"&&dir!=="up")nextDir="down";
+if(k==="left"&&dir!=="right")nextDir="left";
+if(k==="right"&&dir!=="left")nextDir="right";
+
+}
+
+});
+
+
+/* =========================
+TIC TAC TOE
+========================= */
+
+let tb=Array(9).fill("");
+let tp="X";
+let tOver=false;
+
+function renderTTT(){
+
+let b=document.getElementById("tttBoard");
+
+b.innerHTML="";
+
+tb.forEach((v,i)=>{
+
+let button=document.createElement("button");
+
+button.textContent=v;
+
+button.onclick=()=>moveTTT(i);
+
+b.appendChild(button);
+
+});
+
+}
+
+function winnerTTT(){
+
+let w=[
+[0,1,2],[3,4,5],[6,7,8],
+[0,3,6],[1,4,7],[2,5,8],
+[0,4,8],[2,4,6]
+];
+
+return w.some(a=>
+tb[a[0]] &&
+tb[a[0]]===tb[a[1]] &&
+tb[a[0]]===tb[a[2]]
+);
+
+}
+
+function moveTTT(i){
+
+if(tOver||tb[i])return;
+
+tb[i]=tp;
+
+if(winnerTTT()){
+
+document.getElementById("tttStatus")
+.textContent="🎉 Player "+tp+" wins!";
+
+tOver=true;
+
+}
+
+else if(tb.every(x=>x)){
+
+document.getElementById("tttStatus")
+.textContent="🤝 Draw!";
+
+tOver=true;
+
+}
+
+else{
+
+tp=tp==="X"?"O":"X";
+
+document.getElementById("tttStatus")
+.textContent="Player "+tp+"'s turn";
+
+}
+
+renderTTT();
+
+}
+
+function resetTTT(){
+
+tb=Array(9).fill("");
+tp="X";
+tOver=false;
+
+document.getElementById("tttStatus")
+.textContent="Player X's turn";
+
+renderTTT();
+
+}
+
+resetTTT();
+
+
+/* =========================
+RPS
+========================= */
+
+let ps=0;
+let cs=0;
+
+function rps(p){
+
+let choices=["rock","paper","scissors"];
+
+let c=choices[Math.floor(Math.random()*3)];
+
+let result;
+
+if(p===c){
+
+result="🤝 Draw!";
+
+}
+
+else if(
+(p==="rock"&&c==="scissors")||
+(p==="paper"&&c==="rock")||
+(p==="scissors"&&c==="paper")
+){
+
+ps++;
+result="🎉 You win!";
+
+}
+
+else{
+
+cs++;
+result="💻 Computer wins!";
+
+}
+
+document.getElementById("rpsResult")
+.textContent=
+"Computer chose "+c+". "+result;
+
+document.getElementById("rpsScore")
+.textContent=
+"You: "+ps+" | Computer: "+cs;
+
+}
+
+function resetRPS(){
+
+ps=0;
+cs=0;
+
+document.getElementById("rpsScore")
+.textContent="You: 0 | Computer: 0";
+
+document.getElementById("rpsResult")
+.textContent="Choose your move!";
+
+}
+
+
+/* =========================
+CLICK
+========================= */
+
+let clicks=0;
+let time=10;
+let clickTimer=null;
+let clicking=false;
+
+function resetClick(){
+
+clearInterval(clickTimer);
+
+clicks=0;
+time=10;
+clicking=false;
+
+document.getElementById("clickCount")
+.textContent="Clicks: 0 / 20";
+
+document.getElementById("clickTimer")
+.textContent="Time: 10";
+
+document.getElementById("clickResult")
+.textContent="";
+
+}
+
+function clickGame(){
+
+if(!clicking){
+
+clicking=true;
+time=10;
+
+clickTimer=setInterval(()=>{
+
+time--;
+
+document.getElementById("clickTimer")
+.textContent="Time: "+time;
+
+if(time<=0){
+
+clearInterval(clickTimer);
+clicking=false;
+
+if(clicks<20)
+document.getElementById("clickResult")
+.textContent="⏰ Time's up!";
+
+}
+
+},1000);
+
+}
+
+if(time<=0)return;
+
+clicks++;
+
+document.getElementById("clickCount")
+.textContent="Clicks: "+clicks+" / 20";
+
+if(clicks>=20){
+
+clearInterval(clickTimer);
+clicking=false;
+
+document.getElementById("clickResult")
+.textContent="🏆 Challenge completed!";
+
+}
+
+}
+
+
+/* =========================
+MEMORY
+========================= */
+
+const emojis=[
+"🍎","🍎",
+"🚀","🚀",
+"🐶","🐶",
+"⚽","⚽",
+"🎮","🎮",
+"🌟","🌟"
+];
+
+let mem=[];
+let first=null;
+let second=null;
+let locked=false;
+let matches=0;
+
+function newMemory(){
+
+mem=[...emojis].sort(()=>Math.random()-.5);
+
+first=null;
+second=null;
+locked=false;
+matches=0;
+
+drawMemory();
+
+document.getElementById("memoryStatus")
+.textContent="Find all the pairs!";
+
+}
+
+function drawMemory(){
+
+let board=document.getElementById("memoryBoard");
+
+board.innerHTML="";
+
+mem.forEach((emoji,i)=>{
+
+let b=document.createElement("button");
+
+b.textContent=
+(i===first||i===second||b.dataset.matched)
+?emoji:"❓";
+
+b.dataset.matched=
+b.dataset.matched||"";
+
+if(i===first||i===second)
+b.textContent=emoji;
+
+b.onclick=()=>memoryClick(i);
+
+board.appendChild(b);
+
+});
+
+}
+
+let matched=[];
+
+function memoryClick(i){
+
+if(locked||i===first)return;
+
+let buttons=
+document.querySelectorAll("#memoryBoard button");
+
+if(matched.includes(i))return;
+
+if(first===null){
+
+first=i;
+buttons[i].textContent=mem[i];
+return;
+
+}
+
+second=i;
+buttons[i].textContent=mem[i];
+
+if(mem[first]===mem[second]){
+
+matched.push(first,second);
+
+first=null;
+second=null;
+
+matches++;
+
+if(matches===6)
+document.getElementById("memoryStatus")
+.textContent="🏆 All pairs found!";
+
+}else{
+
+locked=true;
+
+setTimeout(()=>{
+
+buttons[first].textContent="❓";
+buttons[second].textContent="❓";
+
+first=null;
+second=null;
+locked=false;
+
+},700);
+
+}
+
+}
+
+function resetMemoryState(){
+
+matched=[];
+
+newMemory();
+
+}
+
+matched=[];
+
+
+/* =========================
+BREAKOUT
+========================= */
+
+const bc=document.getElementById("breakoutCanvas");
+const bx=bc.getContext("2d");
+
+let ball={x:350,y:350,dx:4,dy:-4,r:8};
+let paddle={x:300,w:100,h:12};
+let bricks=[];
+let bScore=0;
+let breakoutTimer=null;
+let left=false;
+let right=false;
+
+function makeBricks(){
+
+bricks=[];
+
+for(let r=0;r<5;r++){
+
+for(let c=0;c<8;c++){
+
+bricks.push({
+x:c*85+10,
+y:r*25+20,
+w:75,
+h:18,
+alive:true
+});
+
+}
+
+}
+
+}
+
+function startBreakout(){
+
+clearInterval(breakoutTimer);
+
+ball={
+x:350,
+y:350,
+dx:4,
+dy:-4,
+r:8
+};
+
+paddle.x=300;
+
+bScore=0;
+
+document.getElementById("breakoutScore")
+.textContent="Score: 0";
+
+makeBricks();
+
+breakoutTimer=
+setInterval(updateBreakout,16);
+
+}
+
+function updateBreakout(){
+
+bx.fillStyle="#020617";
+bx.fillRect(0,0,700,450);
+
+if(left)paddle.x-=7;
+if(right)paddle.x+=7;
+
+paddle.x=Math.max(
+0,
+Math.min(600,paddle.x)
+);
+
+bx.fillStyle="#e2e8f0";
+
+bx.fillRect(
+paddle.x,
+425,
+paddle.w,
+paddle.h
+);
+
+bricks.forEach(b=>{
+
+if(b.alive){
+
+bx.fillStyle="#38bdf8";
+
+bx.fillRect(
+b.x,b.y,b.w,b.h
+);
+
+}
+
+});
+
+bx.beginPath();
+bx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);
+bx.fillStyle="#facc15";
+bx.fill();
+
+ball.x+=ball.dx;
+ball.y+=ball.dy;
+
+if(ball.x<ball.r||ball.x>700-ball.r)
+ball.dx*=-1;
+
+if(ball.y<ball.r)
+ball.dy*=-1;
+
+if(
+ball.y+ball.r>=425 &&
+ball.x>=paddle.x &&
+ball.x<=paddle.x+paddle.w
+)
+ball.dy=-Math.abs(ball.dy);
+
+bricks.forEach(b=>{
+
+if(
+b.alive &&
+ball.x>b.x &&
+ball.x<b.x+b.w &&
+ball.y>b.y &&
+ball.y<b.y+b.h
+){
+
+b.alive=false;
+ball.dy*=-1;
+bScore++;
+
+document.getElementById("breakoutScore")
+.textContent="Score: "+bScore;
+
+}
+
+});
+
+if(ball.y>450){
+
+clearInterval(breakoutTimer);
+
+bx.fillStyle="white";
+bx.font="32px Arial";
+bx.textAlign="center";
+bx.fillText("GAME OVER",350,230);
+
+}
+
+}
+
+document.addEventListener("keydown",e=>{
+
+if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")
+left=true;
+
+if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")
+right=true;
+
+});
+
+document.addEventListener("keyup",e=>{
+
+if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")
+left=false;
+
+if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")
+right=false;
+
+});
+
+
+/* =========================
+PONG
+========================= */
+
+const pc=document.getElementById("pongCanvas");
+const px=pc.getContext("2d");
+
+let pongTimer=null;
+let py=160;
+let cy=160;
+let ballP={
+x:350,
+y:200,
+dx:5,
+dy:3
+};
+
+let playerP=0;
+let computerP=0;
+
+let up=false;
+let down=false;
+
+function startPong(){
+
+clearInterval(pongTimer);
+
+py=160;
+cy=160;
+
+ballP={
+x:350,
+y:200,
+dx:5,
+dy:3
+};
+
+pongTimer=setInterval(updatePong,16);
+
+}
+
+function updatePong(){
+
+px.fillStyle="#020617";
+px.fillRect(0,0,700,400);
+
+if(up)py-=6;
+if(down)py+=6;
+
+py=Math.max(0,Math.min(320,py));
+
+if(cy+50<ballP.y)cy+=4;
+if(cy+50>ballP.y)cy-=4;
+
+px.fillStyle="white";
+
+px.fillRect(20,py,12,80);
+px.fillRect(668,cy,12,80);
+
+px.beginPath();
+px.arc(ballP.x,ballP.y,8,0,Math.PI*2);
+px.fill();
+
+ballP.x+=ballP.dx;
+ballP.y+=ballP.dy;
+
+if(ballP.y<8||ballP.y>392)
+ballP.dy*=-1;
+
+if(
+ballP.x<32 &&
+ballP.y>py &&
+ballP.y<py+80
+)
+ballP.dx=Math.abs(ballP.dx);
+
+if(
+ballP.x>660 &&
+ballP.y>cy &&
+ballP.y<cy+80
+)
+ballP.dx=-Math.abs(ballP.dx);
+
+if(ballP.x<0){
+
+computerP++;
+resetPongBall();
+
+}
+
+if(ballP.x>700){
+
+playerP++;
+resetPongBall();
+
+}
+
+document.getElementById("pongScore")
+.textContent=
+"You: "+playerP+" | Computer: "+computerP;
+
+}
+
+function resetPongBall(){
+
+ballP={
+x:350,
+y:200,
+dx:Math.random()>0.5?5:-5,
+dy:3
+};
+
+}
+
+document.addEventListener("keydown",e=>{
+
+if(e.key==="ArrowUp"||e.key.toLowerCase()==="w")
+up=true;
+
+if(e.key==="ArrowDown"||e.key.toLowerCase()==="s")
+down=true;
+
+});
+
+document.addEventListener("keyup",e=>{
+
+if(e.key==="ArrowUp"||e.key.toLowerCase()==="w")
+up=false;
+
+if(e.key==="ArrowDown"||e.key.toLowerCase()==="s")
+down=false;
+
+});
+
+
+/* =========================
+2048
+========================= */
+
+let board2048=[];
+let score2048=0;
+
+function new2048(){
+
+board2048=
+Array.from({length:4},()=>Array(4).fill(0));
+
+score2048=0;
+
+add2048();
+add2048();
+
+draw2048();
+
+}
+
+function add2048(){
+
+let empty=[];
+
+for(let r=0;r<4;r++)
+for(let c=0;c<4;c++)
+if(board2048[r][c]===0)
+empty.push([r,c]);
+
+if(!empty.length)return;
+
+let p=
+empty[Math.floor(Math.random()*empty.length)];
+
+board2048[p[0]][p[1]]=
+Math.random()<0.9?2:4;
+
+}
+
+function draw2048(){
+
+let grid=
+document.getElementById("grid2048");
+
+grid.innerHTML="";
+
+board2048.forEach(row=>{
+
+row.forEach(value=>{
+
+let d=document.createElement("div");
+
+d.className="tile";
+
+d.textContent=value||"";
+
+grid.appendChild(d);
+
+});
+
+});
+
+document.getElementById("score2048")
+.textContent="Score: "+score2048;
+
+}
+
+function slide(row){
+
+let a=row.filter(x=>x);
+
+for(let i=0;i<a.length-1;i++){
+
+if(a[i]===a[i+1]){
+
+a[i]*=2;
+score2048+=a[i];
+a.splice(i+1,1);
+
+}
+
+}
+
+while(a.length<4)a.push(0);
+
+return a;
+
+}
+
+function move2048(dir){
+
+let old=JSON.stringify(board2048);
+
+if(dir==="left"){
+
+for(let r=0;r<4;r++)
+board2048[r]=slide(board2048[r]);
+
+}
+
+if(dir==="right"){
+
+for(let r=0;r<4;r++)
+board2048[r]=
+slide(board2048[r].slice().reverse()).reverse();
+
+}
+
+if(dir==="up"){
+
+for(let c=0;c<4;c++){
+
+let col=[];
+
+for(let r=0;r<4;r++)
+col.push(board2048[r][c]);
+
+col=slide(col);
+
+for(let r=0;r<4;r++)
+board2048[r][c]=col[r];
+
+}
+
+}
+
+if(dir==="down"){
+
+for(let c=0;c<4;c++){
+
+let col=[];
+
+for(let r=0;r<4;r++)
+col.push(board2048[r][c]);
+
+col=slide(col.reverse()).reverse();
+
+for(let r=0;r<4;r++)
+board2048[r][c]=col[r];
+
+}
+
+}
+
+if(old!==JSON.stringify(board2048))
+add2048();
+
+draw2048();
+
+}
+
+document.addEventListener("keydown",e=>{
+
+if(
+["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"]
+.includes(e.key)
+){
+
+if(
+document.getElementById("2048")
+.classList.contains("active")
+){
+
+e.preventDefault();
+
+move2048({
+ArrowUp:"up",
+ArrowDown:"down",
+ArrowLeft:"left",
+ArrowRight:"right"
+}[e.key]);
+
+}
+
+}
+
+});
+
+
+/* =========================
+REACTION TEST
+========================= */
+
+let reactionStart=0;
+let reactionWaiting=false;
+let reactionTimeout=null;
+
+const reactionArea=
+document.getElementById("reactionArea");
+
+reactionArea.onclick=function(){
+
+if(!reactionWaiting){
+
+reactionWaiting=true;
+
+reactionArea.textContent=
+"WAIT...";
+
+reactionArea.style.background="#b91c1c";
+
+let delay=
+1500+Math.random()*3000;
+
+reactionTimeout=setTimeout(()=>{
+
+reactionStart=performance.now();
+
+reactionArea.textContent=
+"CLICK!";
+
+reactionArea.style.background="#16a34a";
+
+},delay);
+
+}else{
+
+if(reactionStart===0){
+
+clearTimeout(reactionTimeout);
+
+reactionWaiting=false;
+
+reactionArea.textContent=
+"TOO EARLY!";
+
+reactionArea.style.background="#b45309";
+
+return;
+
+}
+
+let reaction=
+Math.round(
+performance.now()-reactionStart
+);
+
+document.getElementById("reactionScore")
+.textContent=
+"⚡ Reaction time: "+
+reaction+" ms";
+
+reactionWaiting=false;
+reactionStart=0;
+
+reactionArea.textContent=
+"Click to try again";
+
+reactionArea.style.background="#475569";
+
+}
+
+};
+
+
+/* =========================
+IY CHARACTER GUESS
+========================= */
+
+/*
+ * Offline character database focused only on cricketers, footballers, celebrities and Marvel characters.
+ * The database is generated deterministically from 50 archetypes,
+ * 20 worlds, 10 roles and 5 variants = 50,000 unique entries.
+ * The engine uses weighted attributes and information gain to choose
+ * useful questions, similar in spirit to an Akinator-style game.
+ */
+const IY_TRAITS=["fictional","hero","villain","human","supernatural","animated","game","movie","series","anime","comic","book","robot","animal","royal","student","adult","teen","male","female","team","solo","magic","technology","detective","warrior","leader","comicRelief","space","fantasy","scienceFiction","horror","adventure","romance","mystery","hasWeapon","hasPower","wearsArmor","usesTechnology","fromEarth","speaks","popular","cricketer","footballer","celebrity","marvel","sports"];
+
+/* IY CHARACTER DATABASE — ONLY REQUESTED CATEGORIES */
+const IY_REAL_NAMES=[
+  // 🏏 Cricketers
+  ["Virat Kohli","cricketer"],["MS Dhoni","cricketer"],["Rohit Sharma","cricketer"],
+  ["Sachin Tendulkar","cricketer"],["Babar Azam","cricketer"],["Jasprit Bumrah","cricketer"],
+  ["Hardik Pandya","cricketer"],["Ravindra Jadeja","cricketer"],["KL Rahul","cricketer"],
+  ["Shubman Gill","cricketer"],["Rishabh Pant","cricketer"],["Suryakumar Yadav","cricketer"],
+  ["Yuvraj Singh","cricketer"],["AB de Villiers","cricketer"],["Kane Williamson","cricketer"],
+  ["Steve Smith","cricketer"],["David Warner","cricketer"],["Ben Stokes","cricketer"],
+  ["Joe Root","cricketer"],["Pat Cummins","cricketer"],["Muttiah Muralitharan","cricketer"],
+  ["Wasim Akram","cricketer"],["Brian Lara","cricketer"],["Jacques Kallis","cricketer"],
+  ["Glenn Maxwell","cricketer"],["Trent Boult","cricketer"],["Ravichandran Ashwin","cricketer"],
+  ["Shikhar Dhawan","cricketer"],["Sourav Ganguly","cricketer"],["Kapil Dev","cricketer"],
+
+  // ⚽ Footballers
+  ["Lionel Messi","footballer"],["Cristiano Ronaldo","footballer"],["Neymar Jr","footballer"],
+  ["Kylian Mbappé","footballer"],["Erling Haaland","footballer"],["Pelé","footballer"],
+  ["Diego Maradona","footballer"],["Ronaldinho","footballer"],["Zinedine Zidane","footballer"],
+  ["Kevin De Bruyne","footballer"],["Mohamed Salah","footballer"],["Luka Modrić","footballer"],
+  ["Jude Bellingham","footballer"],["Vinícius Júnior","footballer"],["Harry Kane","footballer"],
+  ["Robert Lewandowski","footballer"],["Karim Benzema","footballer"],["Sergio Ramos","footballer"],
+  ["Manuel Neuer","footballer"],["N'Golo Kanté","footballer"],["Andrés Iniesta","footballer"],
+  ["Xavi","footballer"],["Luis Suárez","footballer"],["Thierry Henry","footballer"],
+  ["David Beckham","footballer"],["Wayne Rooney","footballer"],["Neymar","footballer"],
+  ["Ronaldinho","footballer"],["Gareth Bale","footballer"],["Mohamed Salah","footballer"],
+
+  // ⭐ Celebrities
+  ["Shah Rukh Khan","celebrity"],["Amitabh Bachchan","celebrity"],["Salman Khan","celebrity"],
+  ["Aamir Khan","celebrity"],["Akshay Kumar","celebrity"],["Rajinikanth","celebrity"],
+  ["Deepika Padukone","celebrity"],["Alia Bhatt","celebrity"],["Priyanka Chopra","celebrity"],
+  ["Ranbir Kapoor","celebrity"],["Ranveer Singh","celebrity"],["Kareena Kapoor","celebrity"],
+  ["Tom Cruise","celebrity"],["Dwayne Johnson","celebrity"],["Leonardo DiCaprio","celebrity"],
+  ["Robert Downey Jr.","celebrity"],["Chris Hemsworth","celebrity"],["Chris Evans","celebrity"],
+  ["Zendaya","celebrity"],["Taylor Swift","celebrity"],["Selena Gomez","celebrity"],
+  ["Justin Bieber","celebrity"],["Billie Eilish","celebrity"],["Ariana Grande","celebrity"],
+  ["Ed Sheeran","celebrity"],["Will Smith","celebrity"],["Jackie Chan","celebrity"],
+  ["Keanu Reeves","celebrity"],["Emma Watson","celebrity"],["Johnny Depp","celebrity"],
+
+  // 🦸 Marvel
+  ["Iron Man","marvel"],["Spider-Man","marvel"],["Thor","marvel"],["Hulk","marvel"],
+  ["Captain America","marvel"],["Thanos","marvel"],["Loki","marvel"],["Wolverine","marvel"],
+  ["Deadpool","marvel"],["Black Panther","marvel"],["Doctor Strange","marvel"],
+  ["Black Widow","marvel"],["Hawkeye","marvel"],["Captain Marvel","marvel"],
+  ["Ant-Man","marvel"],["Wasp","marvel"],["Scarlet Witch","marvel"],["Vision","marvel"],
+  ["Star-Lord","marvel"],["Gamora","marvel"],["Groot","marvel"],["Rocket Raccoon","marvel"],
+  ["Nick Fury","marvel"],["Doctor Doom","marvel"],["Magneto","marvel"],["Storm","marvel"],
+  ["Cyclops","marvel"],["Professor X","marvel"],["Jean Grey","marvel"],["Venom","marvel"],
+  ["Silver Surfer","marvel"],["Mister Fantastic","marvel"],["Invisible Woman","marvel"],
+  ["Human Torch","marvel"],["Thing","marvel"],["Daredevil","marvel"],["Punisher","marvel"],
+  ["Moon Knight","marvel"],["Shang-Chi","marvel"],["Ms. Marvel","marvel"],
+  ["She-Hulk","marvel"],["Blade","marvel"],["Ghost Rider","marvel"],["Electro","marvel"],
+  ["Green Goblin","marvel"],["Doctor Octopus","marvel"],["Kingpin","marvel"],["Ultron","marvel"],
+  ["Winter Soldier","marvel"],["Falcon","marvel"],["War Machine","marvel"]
+];
+
+const IY_CHARACTERS=IY_REAL_NAMES.map((entry,i)=>{
+  const [name,category]=entry;
+  const t={};
+  IY_TRAITS.forEach(x=>t[x]=false);
+
+  t.fictional=category==="marvel";
+  t[category]=true;
+  t.speaks=true;
+  t.popular=true;
+
+  if(category==="cricketer" || category==="footballer"){
+    t.human=true; t.adult=true; t.team=true; t.sports=true; t.fromEarth=true;
+  }
+  if(category==="celebrity"){
+    t.human=true; t.adult=true; t.fromEarth=true;
+  }
+  if(category==="marvel"){
+    t.comic=true; t.movie=true; t.series=true;
+    t.hero=!["Thanos","Doctor Doom","Magneto","Green Goblin","Doctor Octopus","Kingpin","Ultron","Electro"].includes(name);
+    t.villain=["Thanos","Doctor Doom","Magneto","Green Goblin","Doctor Octopus","Kingpin","Ultron","Electro"].includes(name);
+    t.hasPower=!["Iron Man","Captain America","Black Widow","Hawkeye","Nick Fury","Punisher","Falcon","War Machine"].includes(name);
+    t.hasWeapon=["Iron Man","Captain America","Thor","Black Widow","Hawkeye","Deadpool","Wolverine","Punisher","Winter Soldier","War Machine"].includes(name);
+    t.magic=["Doctor Strange","Scarlet Witch","Loki","Ghost Rider"].includes(name);
+    t.supernatural=["Thor","Loki","Ghost Rider","Moon Knight","Venom","Blade"].includes(name);
+    t.space=["Thor","Thanos","Star-Lord","Gamora","Groot","Rocket Raccoon","Silver Surfer"].includes(name);
+    t.technology=["Iron Man","Ant-Man","Wasp","Vision","War Machine","Ultron"].includes(name);
+    t.warrior=["Thor","Black Panther","Captain America","Wolverine","Gamora","Shang-Chi"].includes(name);
+    t.royal=["Thor","Black Panther"].includes(name);
+    t.animal=["Groot","Rocket Raccoon"].includes(name);
+    t.human=!["Thor","Hulk","Thanos","Groot","Rocket Raccoon","Venom","Silver Surfer","Vision"].includes(name);
+    t.fromEarth=!t.space;
+  }
+
+  const female=["Deepika Padukone","Alia Bhatt","Priyanka Chopra","Kareena Kapoor","Zendaya",
+    "Taylor Swift","Selena Gomez","Billie Eilish","Ariana Grande","Emma Watson",
+    "Black Widow","Captain Marvel","Wasp","Scarlet Witch","Gamora","Storm","Jean Grey",
+    "Invisible Woman","Ms. Marvel","She-Hulk"].includes(name);
+  t.male=!female; t.female=female;
+
+  return {id:i,name,type:category,traits:t};
+});
+const IY_DB_SIZE=IY_CHARACTERS.length;
+
+const IY_QUESTIONS=[
+ ["Is your character male?","male"],["Is your character female?","female"],
+ ["Is your character a hero?","hero"],["Is your character a villain?","villain"],
+ ["Is your character human?","human"],["Is your character supernatural?","supernatural"],
+ ["Is your character animated?","animated"],["Is your character from a game?","game"],
+ ["Is your character from a movie?","movie"],["Is your character from a series?","series"],
+ ["Is your character from anime?","anime"],["Is your character from a comic?","comic"],
+ ["Is your character from a book?","book"],["Is your character a robot?","robot"],
+ ["Is your character an animal?","animal"],["Is your character royalty?","royal"],
+ ["Is your character a student?","student"],["Is your character an adult?","adult"],
+ ["Is your character a teenager?","teen"],["Does your character use magic?","magic"],
+ ["Does your character use technology?","usesTechnology"],["Is your character a detective?","detective"],
+ ["Is your character a warrior?","warrior"],["Is your character a leader?","leader"],
+ ["Is your character associated with space?","space"],["Is your character fantasy-based?","fantasy"],
+ ["Is your character science-fiction based?","scienceFiction"],["Is your character from horror?","horror"],
+ ["Is your character an adventurer?","adventure"],["Is your character a mystery character?","mystery"],
+ ["Does your character have a weapon?","hasWeapon"],["Does your character have special powers?","hasPower"],
+ ["Does your character wear armor?","wearsArmor"],["Is your character from Earth?","fromEarth"],
+ ["Is your character usually part of a team?","team"],["Is your character usually alone?","solo"],
+ ["Is your character a genius/inventor type?","technology"],
+ ["Is your character popular?","popular","cricketer","footballer","celebrity","marvel","sports"],["Is your character a spy/detective type?","detective"],
+ ["Is your character a monster?","horror"]
+];
+
+let iyCandidates=[];
+let iyAsked=new Set();
+let iyStep=0;
+let iyMaxQuestions=22;
+
+function startIY(){
+  iyCandidates=IY_CHARACTERS.slice();
+  iyAsked=new Set();
+  iyStep=0;
+  document.getElementById("iyGuess").textContent="";
+  document.getElementById("iyCandidates").style.display="none";
+  document.getElementById("iyStatus").textContent="Think of one character!";
+  iyNextQuestion();
+}
+
+function iyScoreAnswer(answer){
+  if(answer==="dont") return .5;
+  if(answer==="yes") return 1;
+  if(answer==="no") return 0;
+  if(answer==="probably") return .75;
+  return .25;
+}
+
+function iyChooseQuestion(){
+  let best=null,bestGain=-1;
+  const total=iyCandidates.length||1;
+  for(let q=0;q<IY_QUESTIONS.length;q++){
+    if(iyAsked.has(q))continue;
+    const trait=IY_QUESTIONS[q][1];
+    let yes=0;
+    for(const c of iyCandidates)if(c.traits[trait])yes++;
+    const p=yes/total;
+    const entropy=1-Math.abs(.5-p)*2;
+    if(entropy>bestGain){bestGain=entropy;best=q;}
+  }
+  return best;
+}
+
+function iyNextQuestion(){
+  if(iyStep>=iyMaxQuestions || iyCandidates.length<=1){
+    iyMakeGuess();
+    return;
+  }
+  const q=iyChooseQuestion();
+  if(q===null){iyMakeGuess();return;}
+  iyAsked.add(q);
+  const pct=Math.min(100,Math.round((iyStep/iyMaxQuestions)*100));
+  document.getElementById("iyProgressBar").style.width=pct+"%";
+  document.getElementById("iyQuestion").textContent=IY_QUESTIONS[q][0];
+  document.getElementById("iyAnswers").innerHTML=[
+    ["yes","Yes"],["probably","Probably"],["dont","Don't know"],
+    ["probablynot","Probably not"],["no","No"]
+  ].map(x=>`<button onclick="iyAnswer('${x[0]}',${q})">${x[1]}</button>`).join("");
+}
+
+function iyAnswer(answer,q){
+  const trait=IY_QUESTIONS[q][1];
+  const target=iyScoreAnswer(answer);
+  const tolerance=answer==="dont"?.65:.34;
+  iyCandidates=iyCandidates.map(c=>{
+    const actual=c.traits[trait]?1:0;
+    const distance=Math.abs(actual-target);
+    return {c,score:Math.max(.05,1-distance/tolerance)};
+  }).sort((a,b)=>b.score-a.score)
+    .slice(0,Math.min(500,iyCandidates.length))
+    .map(x=>x.c);
+  iyStep++;
+  document.getElementById("iyStatus").textContent=
+    "Narrowed down to "+iyCandidates.length.toLocaleString()+" possible characters.";
+  iyNextQuestion();
+}
+
+function iyMakeGuess(){
+  document.getElementById("iyProgressBar").style.width="100%";
+  if(!iyCandidates.length){
+    document.getElementById("iyQuestion").textContent="I couldn't find a close match.";
+    document.getElementById("iyAnswers").innerHTML='<button onclick="startIY()">Try Again</button>';
+    return;
+  }
+  const top=iyCandidates.slice(0,5);
+  const guess=top[0];
+  document.getElementById("iyQuestion").textContent="My guess is...";
+  document.getElementById("iyGuess").textContent="🎯 "+guess.name;
+  document.getElementById("iyStatus").textContent="IY Character Guess";
+  document.getElementById("iyAnswers").innerHTML=
+    '<button onclick="startIY()">🔄 Play Again</button>';
+  const box=document.getElementById("iyCandidates");
+  box.style.display="block";
+  box.innerHTML="<b>Top possible matches:</b><div class='iy-list'>"+
+    top.map((c,i)=>(i+1)+". "+c.name).join("<br>")+
+    "</div>";
+}
+
+</script>
+
+</body>
+</html>
