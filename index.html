@@ -248,6 +248,8 @@ height:60px
 .iy-list{text-align:left;max-height:260px;overflow:auto;color:#cbd5e1;line-height:1.6}
 .iy-mini{font-size:13px;color:#64748b;margin-top:8px}
 
+
+html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,input{touch-action:manipulation}button{min-height:44px}canvas{touch-action:none}.touch-controls{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:14px auto}.touch-controls button{width:60px;height:54px;font-size:22px}.touch-grid{display:grid;grid-template-columns:repeat(3,60px);gap:7px;justify-content:center}.touch-grid .empty{visibility:hidden}.device-note{color:#94a3b8;font-size:14px;margin-top:10px}@media(max-width:700px){.container{padding:18px 10px}.game{padding:16px 10px}canvas{max-width:100%;height:auto}#snakeCanvas{width:min(94vw,600px);height:min(94vw,600px)}#pongCanvas,#breakoutCanvas{width:100%;height:auto}.touch-controls button{width:64px;height:56px;font-size:24px}.touch-grid{grid-template-columns:repeat(3,64px)}}
 </style>
 </head>
 
@@ -413,7 +415,8 @@ Make your first guess!
 
 <button onclick="startSnake()">Start / Restart</button>
 
-<p>Use Arrow Keys.</p>
+<div class="touch-controls"><div class="touch-grid"><button class="empty"> </button><button onclick="setSnakeTouch('up')">⬆️</button><button class="empty"> </button><button onclick="setSnakeTouch('left')">⬅️</button><button onclick="setSnakeTouch('down')">⬇️</button><button onclick="setSnakeTouch('right')">➡️</button></div></div><p class="device-note">Touch controls for phones, tablets and smartboards.</p>
+
 
 </div>
 
@@ -517,7 +520,8 @@ CLICK ME!
 
 <button onclick="startBreakout()">Start / Restart</button>
 
-<p>Use ← → or A / D.</p>
+<div class="touch-controls"><button onpointerdown="breakoutTouch('left')" onpointerup="breakoutTouch('stop')" onpointercancel="breakoutTouch('stop')">⬅️</button><button onpointerdown="breakoutTouch('right')" onpointerup="breakoutTouch('stop')" onpointercancel="breakoutTouch('stop')">➡️</button></div><p class="device-note">Hold a button to move the paddle.</p>
+
 
 </div>
 
@@ -538,7 +542,8 @@ CLICK ME!
 
 <button onclick="startPong()">Start / Restart</button>
 
-<p>Use ↑ ↓ or W / S.</p>
+<div class="touch-controls"><button onpointerdown="pongTouch('up')" onpointerup="pongTouch('stop')" onpointercancel="pongTouch('stop')">⬆️</button><button onpointerdown="pongTouch('down')" onpointerup="pongTouch('stop')" onpointercancel="pongTouch('stop')">⬇️</button></div><p class="device-note">Hold a button to move your paddle.</p>
+
 
 </div>
 
@@ -557,7 +562,8 @@ CLICK ME!
 
 <button onclick="new2048()">New Game</button>
 
-<p>Use Arrow Keys.</p>
+<div class="touch-controls"><div class="touch-grid"><button class="empty"> </button><button onclick="move2048('up')">⬆️</button><button class="empty"> </button><button onclick="move2048('left')">⬅️</button><button onclick="move2048('down')">⬇️</button><button onclick="move2048('right')">➡️</button></div></div><p class="device-note">Use buttons or swipe the board.</p>
+
 
 </div>
 
@@ -582,7 +588,7 @@ CLICK ME!
 
 
 <footer>
-OpenGameHub v2 • FOSS • Offline
+OpenGameHub v2 • FOSS • Offline • 📱 Mobile • 📲 Tablet • 👆 Smartboard • 💻 Computer
 </footer>
 
 
@@ -2016,6 +2022,8 @@ function iyMakeGuess(){
     "</div>";
 }
 
+
+function setSnakeTouch(d){if(d==="up"&&dir!=="down")nextDir="up";if(d==="down"&&dir!=="up")nextDir="down";if(d==="left"&&dir!=="right")nextDir="left";if(d==="right"&&dir!=="left")nextDir="right";}function breakoutTouch(d){left=d==="left";right=d==="right";}function pongTouch(d){up=d==="up";down=d==="down";}let touchX=0,touchY=0;const b2048=document.getElementById("2048");if(b2048){b2048.addEventListener("touchstart",e=>{let t=e.changedTouches[0];touchX=t.clientX;touchY=t.clientY},{passive:true});b2048.addEventListener("touchend",e=>{let t=e.changedTouches[0],dx=t.clientX-touchX,dy=t.clientY-touchY;if(Math.max(Math.abs(dx),Math.abs(dy))<25)return;e.preventDefault();move2048(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));},{passive:false});}document.addEventListener("pointerup",()=>{left=false;right=false;up=false;down=false;});document.addEventListener("pointercancel",()=>{left=false;right=false;up=false;down=false;});
 </script>
 
 </body>
